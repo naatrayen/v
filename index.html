@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Valentine 💘</title>
+  <style>
+    body {
+      background: #ffe6eb;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 5vh;
+      overflow-x: hidden;
+      margin: 0;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #d6336c;
+      font-size: 4vw;
+      margin: 0 10px;
+    }
+
+    .buttons {
+      margin-top: 5vh;
+      display: flex;
+      justify-content: center;
+      gap: 3vw;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 10;
+    }
+
+    button {
+      padding: 1em 2em;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      z-index: 10;
+      position: relative;
+    }
+
+    #yes {
+      background-color: #ff4d6d;
+      color: white;
+    }
+
+    #no {
+      background-color: #adb5bd;
+    }
+
+    #result {
+      display: none;
+      margin-top: 5vh;
+      z-index: 10;
+      position: relative;
+      padding: 0 5vw;
+    }
+
+    #result h2 {
+      color: #ff4d6c;
+      font-size: 6vw;
+      margin-bottom: 2vh;
+    }
+
+    #result .gifs {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2vw;
+      flex-wrap: wrap;
+    }
+
+    #result img {
+      width: 45vw;
+      max-width: 300px;
+      height: auto;
+      border-radius: 15px;
+    }
+
+    #result p {
+      font-size: 4vw;
+      margin-top: 2vh;
+    }
+
+    .heart {
+      position: fixed;
+      top: -50px;
+      color: red;
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      z-index: 5;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-50px) rotateX(0deg) rotateY(0deg); }
+      100% { transform: translateY(110vh) rotateX(360deg) rotateY(360deg); }
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 6vw; }
+      #result h2 { font-size: 8vw; }
+      #result p { font-size: 5vw; }
+      button { font-size: 1em; padding: 0.8em 1.5em; }
+      #result img { width: 80vw; max-width: none; }
+      .buttons { gap: 5vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Would you be my Valentine’s Day? 💝</h1>
+
+  <div class="buttons">
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+  </div>
+
+  <div id="result">
+    <h2>Yeah 💖</h2>
+    <div class="gifs">
+      <img src="https://media1.giphy.com/media/tsJHwLo3kwOx3rRBP0/giphy.gif" alt="Left GIF">
+      <img src="https://media1.giphy.com/media/7m2HklUvR2oFkeeiDg/giphy.gif" alt="Right GIF">
+    </div>
+    <p>I love u ❤️</p>
+  </div>
+
+  <!-- No Button Sound -->
+  <audio id="soundNo" src="https://www.soundjay.com/button/beep-07.mp3"></audio>
+
+  <!-- Romantic Music (Replace the URL with your song if you have MP3) -->
+  <audio id="romanticMusic" loop>
+    <source src="https://drive.google.com/file/d/1W02I-6Fh_P71hPgmLk5OTV8aEM-lVqJo/view?usp=sharing" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const result = document.getElementById("result");
+    const soundNo = document.getElementById("soundNo");
+    const romanticMusic = document.getElementById("romanticMusic");
+    let yesScale = 1;
+
+    function moveNoAndGrowYes() {
+      yesScale += 0.2;
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      try { soundNo.currentTime = 0; soundNo.play(); } catch(e){}
+
+      noBtn.style.position = "absolute";
+      const yesRect = yesBtn.getBoundingClientRect();
+      const maxX = window.innerWidth - noBtn.offsetWidth;
+      const maxY = window.innerHeight - noBtn.offsetHeight;
+
+      let x, y;
+      let attempts = 0;
+      do {
+        x = Math.random() * maxX;
+        y = Math.random() * maxY;
+        attempts++;
+      } while (
+        x + noBtn.offsetWidth > yesRect.left - 20 &&
+        x < yesRect.right + 20 &&
+        y + noBtn.offsetHeight > yesRect.top - 20 &&
+        y < yesRect.bottom + 20 &&
+        attempts < 100
+      );
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      noBtn.style.transition = "all 0.05s linear";
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoAndGrowYes);
+    noBtn.addEventListener("click", moveNoAndGrowYes);
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.fontSize = (50 + Math.random() * 50) + "px";
+      heart.style.animationDuration = (2 + Math.random() * 2) + "s";
+      heart.innerHTML = "❤️";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 10000);
+    }
+
+    yesBtn.addEventListener("click", () => {
+      document.querySelector(".buttons").style.display = "none";
+      result.style.display = "block";
+
+      // Play romantic music (works on Brave and all browsers)
+      try { romanticMusic.currentTime = 0; romanticMusic.play(); } catch(e){}
+
+      setInterval(createHeart, 200);
+    });
+  </script>
+
+</body>
+</html>
